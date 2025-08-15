@@ -1,6 +1,5 @@
 const { exec } = require("child_process");
 
-// Helper function to use async/await with exec
 function execPromise(command) {
   return new Promise((resolve, reject) => {
     exec(command, (err, stdout, stderr) => {
@@ -12,7 +11,15 @@ function execPromise(command) {
 
 async function pushRepo() {
   try {
-    console.log("📌 Staging all files...");
+    console.log("📌 Checking for changes...");
+    const status = await execPromise("git status --porcelain");
+
+    if (!status) {
+      console.log("✅ No changes to push. Repository is up to date.");
+      return;
+    }
+
+    console.log("📌 Staging changes...");
     await execPromise("git add .");
 
     console.log("📌 Committing changes...");
